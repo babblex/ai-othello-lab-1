@@ -20,7 +20,7 @@
         <div class="container-fluid text-center">
             <!--Score Row-->
             <div class="row">
-                <div class="col m-0">
+                <div class="col d-flex justify-content-between">
                     <section id="human-score">
                         <h2>Human</h2>
                         <div id="human-score-box"></div>
@@ -41,10 +41,12 @@
             </div>
             <!--data info row-->
             <div class="row">
-                <div class="col">
-                    <h3 id="search-depth">Search depth: </h3>
-                    <h3 id="examined-nodes">Examined nodes: </h3>
-                    <button type="button" id="restart-game" class="btn btn-success">Restart Game</button>
+                <div class="col d-flex flex-column">
+                    <div class="d-flex justify-content-between">
+                        <h3 id="search-depth">Search depth: </h3>
+                        <h3 id="examined-nodes">Examined nodes: </h3>
+                    </div>
+                    <button type="button" id="restart-game" class="btn btn-success align-self-center">Restart Game</button>
                     <hr>
                 </div>
             </div>
