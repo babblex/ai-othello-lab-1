@@ -1,11 +1,79 @@
-from flask import Flask, render_template
+from flask import Flask, render_template, jsonify, request
+from game import create_board, update_board, is_move_valid
+from game import get_score, check_current_board_status
+from game import HUMAN_MOVE, AGENT_MOVE
 
 app = Flask(__name__)
+
+# Global variables
+board = create_board()
+current_player = HUMAN_MOVE
+
 
 @app.route("/")
 def index():
     """ This function handles the index rendering."""
     return render_template('index.html')
+
+
+@app.route("/game")
+def game():
+    """Return the current game state."""
+
+    human_score, agent_score = get_score(board)
+
+    game_state = {
+        "board": board,
+        "current_player": current_player,
+        "human_score": human_score,
+        "agent_score": agent_score,
+        "game_over": check_current_board_status(board)
+    }
+
+    return jsonify(game_state)
+
+
+@app.route("/make-move", methods=["POST"])
+def move():
+    """Handle the move making process."""
+    global board
+
+    # Hämtar information från frontend.
+    data = request.get_json(silent=True)
+
+    if not isinstance(data, dict):
+        return jsonify({"error": "Invalid request"}), 400
+
+    row = data.get("row")
+    column = data.get("column")
+
+    # Kontrollerar koordinaternas datatyp.
+    if type(row) != int or type(column) != int:
+        return jsonify({"error": "Invalid coordinates"}), 400
+
+    # Kontrollerar om draget är giltigt.
+    if is_move_valid(board, row, column) == False:
+        return jsonify({"error": "Invalid move"}), 400
+
+    # Uppdaterar spelbrädet.
+    board = update_board(board, row, column, HUMAN_MOVE)
+
+    # TODO: Anropa agenten och utför agentens drag.
+
+    return game()
+
+
+@app.route("/reset-game", methods=["POST"])
+def reset_game():
+    """Reset the game to its initial state."""
+    global board
+    global current_player
+
+    board = create_board()
+    current_player = HUMAN_MOVE
+
+    return game()
+
 
 @app.errorhandler(404)
 def page_not_found(e):
