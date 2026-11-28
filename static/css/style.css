@@ -34,6 +34,10 @@ header{
     background-color: mediumseagreen;
 }
 
+.cell.invalid-move {
+    background-color: indianred;
+}
+
 .disc {
     width: 75%;
     aspect-ratio: 1 / 1;
