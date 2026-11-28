@@ -1,25 +1,11 @@
-# Global variables
+# Constants
 EMPTY_LOT = 0
 HUMAN_MOVE = 1
 AGENT_MOVE = -1
 
 
-def main_game():
-    board = create_board()
-
-    board = update_board(board, 0, 0, HUMAN_MOVE)
-    board = update_board(board, 0, 1, AGENT_MOVE)
-    board = update_board(board, 0, 2, HUMAN_MOVE)
-
-    for row in board:
-        print(row)
-
-    print("Score:", get_score(board))
-    print("Game over:", check_current_board_status(board))
-    print("Valid moves:", get_valid_moves(board))
-
-
 def create_board():
+    """Create and return an empty 4x4 game board."""
     board = [
         [0, 0, 0, 0],
         [0, 0, 0, 0],
@@ -69,7 +55,7 @@ def get_valid_moves(board):
     for row in range(4):
         for column in range(4):
 
-            # Sparar koordinaterna om draget är giltigt. alltså = True
+            # Sparar koordinaterna i listan om draget är giltigt. alltså om: is_move_valid=True
             if is_move_valid(board, row, column):
                 # lägg koordinaten i listan 
                 valid_moves.append((row, column))
@@ -164,11 +150,7 @@ def flip_discs(board, row, column, player):
         captured_discs = []
 
         # Fortsätter så länge koordinaterna är inom brädet.
-        while (
-            0 <= current_row <= 3
-            and 0 <= current_column <= 3
-        ):
-
+        while (0 <= current_row <= 3 and 0 <= current_column <= 3):
             # Sparar motståndarens brickor.
             if board[current_row][current_column] == opponent:
                 captured_discs.append(
@@ -176,7 +158,7 @@ def flip_discs(board, row, column, player):
                 )
 
             # Om vi hittar spelarens egen bricka
-            # är motståndarens brickor inneslutna.
+            # här blir motståndarens brickor inneslutna.
             elif board[current_row][current_column] == player:
 
                 for captured_row, captured_column in captured_discs:
@@ -260,7 +242,3 @@ def get_winner(board):
 
     else:
         return 0
-
-
-if __name__ == "__main__":
-    main_game()
