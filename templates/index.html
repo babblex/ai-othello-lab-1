@@ -13,13 +13,39 @@
     <header id="header">
         <h1>LAB 1 - Othello</h1>
         <h2>Alexandra Szücs & Alma Rangström</h2>
+        <hr>
     </header>
     
     <main>
         <div class="container text-center">
+            <!--Score Row-->
             <div class="row">
                 <div class="col">
-                    Column
+                    <section id="human-score">
+                        <h2>Human</h2>
+                        <div id="human-score-box"></div>
+                    </section>
+                    <section id="computer-score">
+                        <h2>Computer</h2>
+                        <div id="computer-score-box"></div>
+                    </section>
+                </div>
+            </div>
+            <!--Game board row-->
+            <div class="row">
+                <div class="col">
+                    <div id="game-board"></div>
+                    <h2 id="current-turn">Current turn: </h2>
+                    <hr>
+                </div>
+            </div>
+            <!--data info row-->
+            <div class="row">
+                <div class="col">
+                    <h3 id="search-depth">Search depth: </h3>
+                    <h3 id="examined-nodes">Examined nodes: </h3>
+                    <button type="button" id="restart-game" class="btn btn-success">Restart Game</button>
+                    <hr>
                 </div>
             </div>
         </div>
