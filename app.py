@@ -7,7 +7,11 @@ app = Flask(__name__)
 
 # Global variables
 board = create_board()
+
+#börja alltid med human som first player. 
 current_player = HUMAN_MOVE
+search_depth = 0
+examined_nodes = 0
 
 
 @app.route("/")
@@ -27,7 +31,9 @@ def game():
         "current_player": current_player,
         "human_score": human_score,
         "agent_score": agent_score,
-        "game_over": check_current_board_status(board)
+        "game_over": check_current_board_status(board),
+        "search_depth": search_depth,
+        "examined_nodes": examined_nodes
     }
 
     return jsonify(game_state)
@@ -37,6 +43,10 @@ def game():
 def move():
     """Handle the move making process."""
     global board
+
+    # Kontrollerar om spelet redan är slut.
+    if check_current_board_status(board):
+        return jsonify({"error": "Game is over"}), 400
 
     # Hämtar information från frontend.
     data = request.get_json(silent=True)
@@ -53,7 +63,12 @@ def move():
 
     # Kontrollerar om draget är giltigt.
     if is_move_valid(board, row, column) == False:
-        return jsonify({"error": "Invalid move"}), 400
+        response = {
+            "error": "Invalid move",
+            "row": row,
+            "column": column
+        }
+        return jsonify(response), 400
 
     # Uppdaterar spelbrädet.
     board = update_board(board, row, column, HUMAN_MOVE)
@@ -68,9 +83,13 @@ def reset_game():
     """Reset the game to its initial state."""
     global board
     global current_player
+    global search_depth
+    global examined_nodes
 
     board = create_board()
     current_player = HUMAN_MOVE
+    search_depth = 0
+    examined_nodes = 0
 
     return game()
 
