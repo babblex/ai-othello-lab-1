@@ -30,7 +30,7 @@ header{
     cursor: pointer;
 }
 
-.cell:hover {
+.cell:not(.invalid-move):hover {
     background-color: mediumseagreen;
 }
 
