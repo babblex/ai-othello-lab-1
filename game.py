@@ -69,8 +69,9 @@ def get_valid_moves(board):
     for row in range(4):
         for column in range(4):
 
-            # Sparar koordinaterna om draget är giltigt.
+            # Sparar koordinaterna om draget är giltigt. alltså = True
             if is_move_valid(board, row, column):
+                # lägg koordinaten i listan 
                 valid_moves.append((row, column))
 
     return valid_moves
