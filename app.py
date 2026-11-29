@@ -2,6 +2,7 @@ from flask import Flask, render_template, jsonify, request
 from game import create_board, update_board, is_move_valid
 from game import get_score, check_current_board_status
 from game import HUMAN_MOVE, AGENT_MOVE
+import ai
 
 app = Flask(__name__)
 
@@ -11,6 +12,9 @@ board = create_board()
 #börja alltid med human som first player. 
 current_player = HUMAN_MOVE
 search_depth = 0
+# Not the same variable as examined_nodes in ai.py.
+# Read the count with ai.examined_nodes after the search,
+# otherwise, the count will be reset to 0 when the game is reset.
 examined_nodes = 0
 
 
@@ -80,6 +84,7 @@ def move():
     # 2. apply the move with update_board(board, row, AGENT_MOVE)
     # 3. store the results in the global search_depth and examined_nodes. 
     #   /game already returns those two values
+    #   (copy the count from ai.examined_nodes)
     # 4. print the board, the depth and the node count to the
     #   console. That covers the printing requirement even if the 
     #   webapge doesnt show it.
