@@ -11,7 +11,7 @@ POSITION_POINTS = [
 ]
 
 
-def positionbased_heuristic(board):
+def position_based_heuristic(board):
     """Estimate how good the board is for the agent, based on where the discs are placed. 
     Corners are worth the most.
 
