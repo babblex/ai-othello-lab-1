@@ -10,8 +10,8 @@ style.css	            Färger, layout och utseende
 script.js	            Hantera klick och kommunikation med Flask
 
 Pseudo code for alpha beta pruning:
-def ALPHA\_BETA\_SEARCH(state): 
-    # Vid roten itererar vi över möjliga drag för att välja det bästa 
+def ALPHA_BETA_SEARCH(state): 
+    # At the root we iterate possible moves to choose the best one 
     v = -infinity 
     best_action = None
     alpha = -infinity 
@@ -26,3 +26,23 @@ def ALPHA\_BETA\_SEARCH(state):
     return best_action
 
 def MAX_VALUE(state, alpha, beta, depth):
+    if CUTOFF_TEST(state, depth):
+        return EVAL(state)
+    v = -infinity
+    for a in ACTIONS(state):
+        v = max(v, MIN_VALUE(RESULT(state, a), alpha, beta, depth + 1))
+        if v >= beta:
+            return v # Beta-pruning
+        alpha = max(alpha, v)
+    return v
+
+def MIN_VALUE(state, alpha, beta, depth):
+    if CUTOFF_TEST(state, depth):
+        return EVAL(state)
+    v = infinity
+    for a in ACTIONS(state):
+        v = min(v, MAX_VALUE(RESULT(state, a), alpha, beta, depth + 1))
+        if v <= alpha:
+            return v # Alfa-pruning
+        beta = min(beta, v)
+    return v
