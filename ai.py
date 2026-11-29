@@ -284,3 +284,55 @@ def find_min_value(board, alpha, beta, depth, max_depth):
             return result
         else:
             return heuristic_evaluation_function(board)
+
+
+def alpha_beta_search(board, max_depth):
+    """Find the best move for the agent with alpha-beta pruning.
+
+    Args:
+        board: The current game board.
+        max_depth: How many moves ahead the search may look.
+
+    Returns:
+        tuple: The (row, column) of the best move, or None if there is no valid move.
+    """
+
+    global examined_nodes
+
+    # Start counting from zero for this search.
+    examined_nodes = 0
+
+    # Count from the root node.
+    examined_nodes += 1
+
+    # Best value the agent is sure to achieve so far.
+    alpha = float("-inf")
+    # Best value the human is sure to achieve so far.
+    beta = float("inf")
+
+    # To keep track of the best value found so far, start with the smallest possible.
+    best_value = float("-inf")
+    # To keep track of the move that gave the best value.
+    best_move = None
+
+    # Get all valid moves for the agent.
+    all_valid_moves = get_valid_moves(board)
+    # Then go through every valid move.
+    for row, column in all_valid_moves:
+
+        # Simulate the agent's move on a copy of the board.
+        new_agent_board = update_board(board, row, column, AGENT_MOVE)
+
+        # Then let the human answer. One move has been made - so depth is 1.
+        value = find_min_value(new_agent_board, alpha, beta, 1, max_depth)
+
+        # Save the move if it's better than the best so far.
+        if value > best_value:
+            best_value = value
+            best_move = (row, column)
+
+        # Update alpha with the best value so far.
+        if best_value > alpha:
+            alpha = best_value
+    # Return the coordinates of the best move.
+    return best_move
