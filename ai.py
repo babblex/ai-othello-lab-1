@@ -1,5 +1,4 @@
-from game import get_score, HUMAN_MOVE, AGENT_MOVE
-from game import get_score, get_winner, HUMAN_MOVE, AGENT_MOVE
+from game import get_score, get_winner, HUMAN_MOVE, AGENT_MOVE, get_valid_moves, update_board
 
 # Points for each square on the board.
 # Corners (5 points) can never be flipped, edges (2 points) only along the edge,
@@ -142,3 +141,40 @@ def terminal_evaluation_function(board):
     # Draw
     else:
         return 0
+
+
+def check_vulnerable_discs_heuristic(board):
+    """Evaluate the board based on the vulnerability of each player's discs."""
+
+    #get list with all valid moves
+    all_valid_moves = get_valid_moves(board)
+
+    #lists to keep track of vulnerable discs
+    vulnerable_human_discs = []
+    vulnerable_agent_discs = []
+
+    #simulate each players moves and check if good.
+    for row, column in all_valid_moves:
+        #Here we get a new board with the flipped discs
+        new_agent_board = update_board(board, row, column, AGENT_MOVE)
+        new_human_board = update_board(board, row, column, HUMAN_MOVE)
+
+        #Go through all coordinates on the game board                        
+        for check_row in range(4):
+            for check_column in range(4):
+
+                #Check if the new agent board has better disc score than old.
+                #(Check if a human disc has been flipped by the agent.)
+                if new_agent_board[check_row][check_column] == AGENT_MOVE and board[check_row][check_column] == HUMAN_MOVE:
+                    #Double check the coordinate not already in list.
+                    if (check_row,check_column) not in vulnerable_human_discs:
+                        vulnerable_human_discs.append((check_row,check_column))
+
+                #Check if an agent disc has been flipped by the human.
+                if new_human_board[check_row][check_column] == HUMAN_MOVE and board[check_row][check_column] == AGENT_MOVE:
+                    if (check_row,check_column) not in vulnerable_agent_discs:
+                        vulnerable_agent_discs.append((check_row,check_column))
+    
+    # Calculate the difference in vulnerable discs between the players.
+    score = len(vulnerable_human_discs) - len(vulnerable_agent_discs)
+    return score
