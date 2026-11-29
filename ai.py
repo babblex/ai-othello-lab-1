@@ -319,9 +319,6 @@ def alpha_beta_search(board, max_depth):
 
     global examined_nodes
 
-    # Start counting from zero for this search.
-    examined_nodes = 0
-
     # Count from the root node.
     examined_nodes += 1
 
@@ -356,3 +353,66 @@ def alpha_beta_search(board, max_depth):
             alpha = best_value
     # Return the coordinates of the best move.
     return best_move
+
+
+def find_best_move(board):
+    """Find the agent's move with iterative deepening and a time limit.
+    The search is done by alpha_beta_search.
+
+    Args:
+        board: The current game board.
+
+    Returns:
+        tuple: The best move (row, column), the deepest completed search depth
+            and the number of examined nodes.
+    """
+
+    global examined_nodes
+    global start_time
+
+    # Count the nodes from zero for this move.
+    examined_nodes = 0
+
+    # Start the timer.
+    start_time = time.perf_counter()
+
+    # Get all valid moves for the agent.
+    all_valid_moves = get_valid_moves(board)
+
+    # No valid moves means there is nothing to search.
+    if len(all_valid_moves) == 0:
+        start_time = None
+        return None, 0, 0
+
+    # Fallback move, used if not even depth 1 is completed in time.
+    best_move = all_valid_moves[0]
+
+    # The depth of the next search.
+    max_depth = 1
+    # The deepest search that was completed.
+    completed_depth = 0
+
+    try:
+        # Search one depth deeper each time, until the board is full or the time is up.
+        while max_depth <= len(all_valid_moves) and time.perf_counter() - start_time < MAX_SEARCH_TIME:
+
+            try:
+                # Search the whole tree down to max_depth.
+                move = alpha_beta_search(board, max_depth)
+
+            except SearchTimeout:
+                # The time ran out in the middle of this depth.
+                # Keep the move from the last completed depth.
+                break
+
+            # The search at this depth was completed, so save its result.
+            best_move = move
+            completed_depth = max_depth
+            max_depth += 1
+
+    finally:
+        # The search is over, so stop the timer.
+        start_time = None
+    
+    return best_move, completed_depth, examined_nodes
+

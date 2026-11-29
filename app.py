@@ -12,9 +12,6 @@ board = create_board()
 #börja alltid med human som first player. 
 current_player = HUMAN_MOVE
 search_depth = 0
-# Not the same variable as examined_nodes in ai.py.
-# Read the count with ai.examined_nodes after the search,
-# otherwise, the count will be reset to 0 when the game is reset.
 examined_nodes = 0
 
 
