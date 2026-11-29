@@ -1,12 +1,15 @@
 // Variabel som säkerställer att inte flera drag kan göras samtidigt
 let moveIsProcessing = false;
 
+
+//Hämtar spelets aktuella tillstånd / startar ett nytt spel
 async function getGameState() {
     const response = await fetch("/game");
-    const data = await response.json();
+    const gameData = await response.json();
 
-    updateGameState(data);
+    updateGameState(gameData);
 }
+
 
 // Skriv ut brädet och brickor. 
 function renderBoard(board) {
@@ -17,16 +20,28 @@ function renderBoard(board) {
         const column = Number(cell.dataset.column);
 
         // Töm rutan innan den uppdateras
-        cell.innerHTML = "";
+        cell.textContent = "";
 
-        // Placera spelarens eller agentens bricka
+        // skapa och Placera spelarens svarta bricka.
         if (board[row][column] === 1) {
-            cell.innerHTML = '<div class="disc human-disc"></div>';
+            //skapa disc
+            const disc = document.createElement("div");
+            //lägg till classnamn
+            disc.classList.add("disc", "human-disc");
+            //placera disken
+            cell.appendChild(disc);
+
+        // Placera agentens vita bricka.
         } else if (board[row][column] === -1) {
-            cell.innerHTML = '<div class="disc agent-disc"></div>';
+            //skapa disc
+            const disc = document.createElement("div");
+            //lägg till classnamn
+            disc.classList.add("disc", "agent-disc");
+            //placera disken
+            cell.appendChild(disc);
         }
 
-        //Ta bort felmarkeringar när spelet uppdateras
+        //Ta bort röd(a) felmarkering(ar) när spelet uppdateras
         cell.classList.remove("invalid-move");
 
     }
@@ -66,8 +81,8 @@ async function makeMove(row, column) {
     }
 }
 
-//Lyssna efter användar klick
-function initializeBoard() {
+//Lyssna efter användarens klick
+function handleUserClicks() {
     const cells = document.querySelectorAll(".cell");
 
     for (const cell of cells) {
@@ -117,28 +132,29 @@ async function resetGame() {
 }
 
 // updatera spelets status
-function updateGameState(data) {
+function updateGameState(gameData) {
 
+    //tömmer "invalid move" texten om den finns. 
     document.getElementById("error-message").textContent = "";
     
     // Uppdatera spelbrädet
-      renderBoard(data.board);
+    renderBoard(gameData.board);
 
-    // Uppdatera spelarnas poäng
-    document.getElementById("human-score-box").textContent = data.human_score;
-    document.getElementById("computer-score-box").textContent = data.agent_score;
+    // Uppdatera spelarnas poäng i <h2>
+    document.getElementById("human-score-box").textContent = gameData.human_score;
+    document.getElementById("computer-score-box").textContent = gameData.agent_score;
 
     // Uppdatera sökstatistiken
-    document.getElementById("search-depth").textContent = "Search depth: " + data.search_depth;
-    document.getElementById("examined-nodes").textContent = "Examined nodes: " + data.examined_nodes;
+    document.getElementById("search-depth").textContent = "Search depth: " + gameData.search_depth;
+    document.getElementById("examined-nodes").textContent = "Examined nodes: " + gameData.examined_nodes;
 
     // Kontrollera om spelet är avslutat
-    if (data.game_over === true) {
+    if (gameData.game_over === true) {
 
-        if (data.human_score > data.agent_score) {
+        if (gameData.human_score > gameData.agent_score) {
             document.getElementById("current-turn").textContent = "Human wins!";
-        } else if (data.agent_score > data.human_score) {
-            document.getElementById("current-turn").textContent = "Computer wins!";
+        } else if (gameData.agent_score > gameData.human_score) {
+            document.getElementById("current-turn").textContent = "Agent wins!";
         } else {
             document.getElementById("current-turn").textContent = "It's a draw!";
         }
@@ -146,7 +162,7 @@ function updateGameState(data) {
     } else {
 
         // Uppdatera aktuell spelare
-        if (data.current_player === 1) {
+        if (gameData.current_player === 1) {
             document.getElementById("current-turn").textContent = "Current turn: Human";
         } else {
             document.getElementById("current-turn").textContent = "Current turn: Computer";
@@ -166,5 +182,5 @@ function showInvalidMove(row, column, errorMessage) {
 }
 
 
-initializeBoard();
+handleUserClicks();
 getGameState();
