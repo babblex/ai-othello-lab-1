@@ -16,7 +16,7 @@ examined_nodes = 0
 POSITION_WEIGHT = 1
 DISCS_WEIGHT = 1
 CORNER_WEIGHT = 1
-# VULNERABILITY_WEIGHT = 1
+VULNERABILITY_WEIGHT = 1
 # Value for a finished game. Must be larger than any heuristic score.
 WIN_SCORE = 1000
 
@@ -109,14 +109,14 @@ def heuristic_evaluation_function(board):
     position_score = position_based_heuristic(board)
     discs_score = number_of_discs_heuristic(board)
     corner_score = corner_based_heuristic(board)
-    # vulnerability_score = check_vulnerable_discs_heurstic(board)
+    vulnerability_score = check_vulnerable_discs_heuristic(board)
 
     # Multiply each result with its weight and add them together.
     total_score = (
         position_score * POSITION_WEIGHT
         + discs_score * DISCS_WEIGHT
         + corner_score * CORNER_WEIGHT
-        # + vulnerability_score * VULNERABILITY_WEIGHT
+        + vulnerability_score * VULNERABILITY_WEIGHT
     )
 
     return total_score
