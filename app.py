@@ -3,6 +3,7 @@ from game import create_board, update_board, is_move_valid
 from game import get_score, check_current_board_status
 from game import HUMAN_MOVE, AGENT_MOVE
 from ai import find_best_move
+import time
 
 app = Flask(__name__)
 
@@ -90,6 +91,14 @@ def move():
 
         #find the best move and store the search statistics.
         best_move, search_depth, examined_nodes = find_best_move(board)
+
+        # Measure the agent's search time in terminal.
+        start = time.perf_counter()
+
+        best_move, search_depth, examined_nodes = find_best_move(board)
+
+        elapsed_time = time.perf_counter() - start
+        print("Agent search time:", elapsed_time, "seconds")
 
         #get coordinates of agent's bestest move.
         agent_row, agent_column = best_move
