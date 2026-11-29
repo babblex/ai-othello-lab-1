@@ -101,12 +101,3 @@ def find_best_move(board):
 To stop a single deep search from running past the limit, `cutoff_test`
 can also return true when the time is up. The result of that unfinished
 depth is then thrown away and the previous depth's move is used.
-
-### In app.py (the TODO in `/make-move`)
-
-```
-if not check_current_board_status(board):
-    best_move, search_depth, examined_nodes = find_best_move(board)
-    board = update_board(board, best_move[0], best_move[1], AGENT_MOVE)
-    print the board, search_depth and examined_nodes
-```
