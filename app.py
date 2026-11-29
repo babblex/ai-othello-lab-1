@@ -76,6 +76,14 @@ def move():
     board = update_board(board, row, column, HUMAN_MOVE)
 
     # TODO: Anropa agenten och utför agentens drag.
+    # 1. if the game isnt over, call find_best_move(board)
+    # 2. apply the move with update_board(board, row, AGENT_MOVE)
+    # 3. store the results in the global search_depth and examined_nodes. 
+    #   /game already returns those two values
+    # 4. print the board, the depth and the node count to the
+    #   console. That covers the printing requirement even if the 
+    #   webapge doesnt show it.
+
 
     return game()
 
