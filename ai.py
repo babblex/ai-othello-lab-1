@@ -25,6 +25,25 @@ def corner_based_heuristic(board):
     ]
 
     EMPTY_LOT = 0
+    HUMAN_OWNED = 1
+    AGENT_OWNED = -1
+
+    number_of_agent_owned_corners = 0
+    number_of_human_owned_corners = 0
+
+    current_column_value = 0
+
+    for board_row, board_column in board:
+        current_column_value =  get.column data == 1/-1/0
+        
+
+    for row, column in corners_coordinates_list:
+        for column in row:
+            if column == 
+
+e
+
+
     # Letar efter tomma rutor.
     for row in board:
         for lot in row:
