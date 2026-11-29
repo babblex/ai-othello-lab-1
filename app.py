@@ -12,6 +12,9 @@ board = create_board()
 #börja alltid med human som first player. 
 current_player = HUMAN_MOVE
 search_depth = 0
+# Not the same variable as examined_nodes in ai.py.
+# Read the count with ai.examined_nodes after the search,
+# otherwise, the count will be reset to 0 when the game is reset.
 examined_nodes = 0
 
 
@@ -79,8 +82,9 @@ def move():
     # Uppdaterar spelbrädet.
     board = update_board(board, row, column, HUMAN_MOVE)
 
-    #Call Agent and let it make a move :D
 
+    #Call Agent and let it make a move :D
+    
     #Check if the game is still running after human's move.
     if check_current_board_status(board) == False:
 
