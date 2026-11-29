@@ -4,6 +4,13 @@ A simplified 4×4 Othello game developed using Python, Flask, HTML, CSS and Java
 
 The human player plays against an AI agent that uses Minimax with alpha-beta pruning, heuristic evaluation and iterative deepening.
 
+## Provided framework
+
+The provided Othello-FX framework was reviewed as a
+reference but was not used or modified. Instead, we
+developed our own implementation using Python, Flask,
+HTML, CSS and JavaScript.
+
 ## Requirements
 
 - Python 3
