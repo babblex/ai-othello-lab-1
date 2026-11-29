@@ -2,6 +2,7 @@ from flask import Flask, render_template, jsonify, request
 from game import create_board, update_board, is_move_valid
 from game import get_score, check_current_board_status
 from game import HUMAN_MOVE, AGENT_MOVE
+from ai import find_best_move
 
 app = Flask(__name__)
 
@@ -43,6 +44,9 @@ def game():
 def move():
     """Handle the move making process."""
     global board
+    global current_player
+    global search_depth
+    global examined_nodes
 
     # Kontrollerar om spelet redan är slut.
     if check_current_board_status(board):
@@ -75,15 +79,25 @@ def move():
     # Uppdaterar spelbrädet.
     board = update_board(board, row, column, HUMAN_MOVE)
 
-    # TODO: Anropa agenten och utför agentens drag.
-    # 1. if the game isnt over, call find_best_move(board)
-    # 2. apply the move with update_board(board, row, AGENT_MOVE)
-    # 3. store the results in the global search_depth and examined_nodes. 
-    #   /game already returns those two values
-    # 4. print the board, the depth and the node count to the
-    #   console. That covers the printing requirement even if the 
-    #   webapge doesnt show it.
+    #Call Agent and let it make a move :D
 
+    #Check if the game is still running after human's move.
+    if check_current_board_status(board) == False:
+
+        #declare agent's turn.
+        current_player = AGENT_MOVE
+
+        #find the best move and store the search statistics.
+        best_move, search_depth, examined_nodes = find_best_move(board)
+
+        #get coordinates of agent's bestest move.
+        agent_row, agent_column = best_move
+
+        #apply the agent's move on the board.
+        board = update_board(board, agent_row, agent_column, AGENT_MOVE)
+
+        #declare humans turn again.
+        current_player = HUMAN_MOVE
 
     return game()
 

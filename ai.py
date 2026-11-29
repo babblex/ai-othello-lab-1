@@ -1,4 +1,5 @@
 from game import get_score, get_winner, HUMAN_MOVE, AGENT_MOVE, get_valid_moves, update_board, check_current_board_status
+import time
 
 # Points for each square on the board.
 # Corners (5 points) can never be flipped, edges (2 points) only along the edge,
@@ -13,12 +14,22 @@ POSITION_POINTS = [
 # global variable
 examined_nodes = 0
 
+# Start time of the current search.
+start_time = None
+
 POSITION_WEIGHT = 1
 DISCS_WEIGHT = 1
 CORNER_WEIGHT = 1
 VULNERABILITY_WEIGHT = 1
 # Value for a finished game. Must be larger than any heuristic score.
 WIN_SCORE = 1000
+
+# Maximum allowed search time in seconds. Lower than five for safety margin
+MAX_SEARCH_TIME = 4.5
+
+class SearchTimeout(Exception):
+    """Raised when the search time limit is reached. This gives us a "home made" exception to use."""
+    pass
 
 def position_based_heuristic(board):
     """Estimate how good the board is for the agent, based on where the discs are placed. 
@@ -185,6 +196,14 @@ def check_vulnerable_discs_heuristic(board):
 
 def cut_off_test(board, depth, max_depth):
     """Determine wheter the search should stop at the current node."""
+
+    # Check if the search time limit has been reached.
+    if start_time is not None:
+        elapsed_time = time.perf_counter() - start_time
+
+        if elapsed_time >= MAX_SEARCH_TIME:
+            raise SearchTimeout()
+
     #Check if the board is full or the maximum search depth is reached.
     if check_current_board_status(board) == True or depth >= max_depth:
         return True
@@ -244,6 +263,7 @@ def find_min_value(board, alpha, beta, depth, max_depth):
 
     global examined_nodes
     examined_nodes += 1
+
 
     #Check if we need to keep searching
     if cut_off_test(board, depth, max_depth) == False:
