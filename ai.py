@@ -1,4 +1,4 @@
-from game import get_score, HUMAN_MOVE, AGENT_MOVE, get_valid_moves, update_board, check_current_board_status
+from game import get_score, get_winner, HUMAN_MOVE, AGENT_MOVE, get_valid_moves, update_board, check_current_board_status
 
 # Points for each square on the board.
 # Corners (5 points) can never be flipped, edges (2 points) only along the edge,
@@ -13,6 +13,12 @@ POSITION_POINTS = [
 # global variable
 examined_nodes = 0
 
+POSITION_WEIGHT = 1
+DISCS_WEIGHT = 1
+CORNER_WEIGHT = 1
+# VULNERABILITY_WEIGHT = 1
+# Value for a finished game. Must be larger than any heuristic score.
+WIN_SCORE = 1000
 
 def position_based_heuristic(board):
     """Estimate how good the board is for the agent, based on where the discs are placed. 
@@ -86,6 +92,58 @@ def corner_based_heuristic(board):
 
     difference_in_owned_corners = number_of_agent_owned_corners - number_of_human_owned_corners
     return difference_in_owned_corners
+
+
+def heuristic_evaluation_function(board):
+    """Combine all heuristics into one value for the board.
+        At the moment, all heuristics have the same weight.
+    
+    Args:
+        board: The current game board.
+        
+    Returns:
+        int: A positive value is good for the agent, a negative value is good for the human.
+    """
+
+    # Call each heuristic with the same board.
+    position_score = position_based_heuristic(board)
+    discs_score = number_of_discs_heuristic(board)
+    corner_score = corner_based_heuristic(board)
+    # vulnerability_score = check_vulnerable_discs_heurstic(board)
+
+    # Multiply each result with its weight and add them together.
+    total_score = (
+        position_score * POSITION_WEIGHT
+        + discs_score * DISCS_WEIGHT
+        + corner_score * CORNER_WEIGHT
+        # + vulnerability_score * VULNERABILITY_WEIGHT
+    )
+
+    return total_score
+
+def terminal_evaluation_function(board):
+    """Give the final value of a board where the game is over.
+        Function is called when the game is over (we decide when).
+
+    Args:
+        board: A finished game board.
+
+    Returns:
+        int: WIN_SCORE if the agent won, -WIN_SCORE if the human won, 0 for a draw.
+    """
+
+    # Use the game's own win condition.
+    winner = get_winner(board)
+
+    # The agent won.
+    if winner == AGENT_MOVE:
+        return WIN_SCORE
+    # The human won.
+    elif winner == HUMAN_MOVE:
+        return -WIN_SCORE
+    # Draw
+    else:
+        return 0
 
 
 def check_vulnerable_discs_heuristic(board):
