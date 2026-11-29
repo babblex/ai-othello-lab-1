@@ -48,9 +48,11 @@ def move():
     if check_current_board_status(board):
         return jsonify({"error": "Game is over"}), 400
 
-    # Hämtar information från frontend.
+    # Hämtar information från frontend. omvandla till python objekt
+    #om JSON saknas eller är ogiltig returneras None istället för att Flask automatiskt genererar ett HTTP-fel.
     data = request.get_json(silent=True)
 
+    #kontrollerar alltså att data faktiskt är en dictionary
     if not isinstance(data, dict):
         return jsonify({"error": "Invalid request"}), 400
 

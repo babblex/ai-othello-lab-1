@@ -75,6 +75,7 @@ def copy_board(board):
     new_board = []
 
     for row in board:
+        # copy() skapar en ny lista med samma innehåll som den ursprungliga listan.
         new_row = row.copy()
         new_board.append(new_row)
 

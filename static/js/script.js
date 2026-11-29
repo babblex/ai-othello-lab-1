@@ -19,7 +19,7 @@ function renderBoard(board) {
         const row = Number(cell.dataset.row);
         const column = Number(cell.dataset.column);
 
-        // Töm rutan innan den uppdateras
+        // Töm rutan innan den uppdateras så det inte blir flera brickor i en ruta
         cell.textContent = "";
 
         // skapa och Placera spelarens svarta bricka.
@@ -50,6 +50,7 @@ function renderBoard(board) {
 // kalla på make-move router och få ut alla brickor samt bräde från backend
 async function makeMove(row, column) {
 
+    //Kollar om agenten gör ett move isf registreras inte klick
         if (moveIsProcessing === true) {
         return;
     }
