@@ -1,4 +1,5 @@
 from game import get_score, HUMAN_MOVE, AGENT_MOVE
+from game import get_score, get_winner, HUMAN_MOVE, AGENT_MOVE
 
 # Points for each square on the board.
 # Corners (5 points) can never be flipped, edges (2 points) only along the edge,
@@ -14,6 +15,8 @@ POSITION_WEIGHT = 1
 DISCS_WEIGHT = 1
 CORNER_WEIGHT = 1
 # VULNERABILITY_WEIGHT = 1
+# Value for a finished game. Must be larger than any heuristic score.
+WIN_SCORE = 1000
 
 def position_based_heuristic(board):
     """Estimate how good the board is for the agent, based on where the discs are placed. 
@@ -115,3 +118,27 @@ def heuristic_evaluation_function(board):
     )
 
     return total_score
+
+def terminal_evaluation_function(board):
+    """Give the final value of a board where the game is over.
+        Function is called when the game is over (we decide when).
+
+    Args:
+        board: A finished game board.
+
+    Returns:
+        int: WIN_SCORE if the agent won, -WIN_SCORE if the human won, 0 for a draw.
+    """
+
+    # Use the game's own win condition.
+    winner = get_winner(board)
+
+    # The agent won.
+    if winner == AGENT_MOVE:
+        return WIN_SCORE
+    # The human won.
+    elif winner == HUMAN_MOVE:
+        return -WIN_SCORE
+    # Draw
+    else:
+        return 0
