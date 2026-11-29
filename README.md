@@ -1,103 +1,63 @@
-# ai-othello-lab-1
+# Othello – Lab 1 (DA272E)
 
-Förstå vad filerna ska göra
-Fil                    	Ansvar
-app.py	                Flask-server som kopplar webbsidan till Python
-game.py	                4×4-bräde, spelregler och drag
-ai.py	                Minimax, Alpha-Beta och heuristik
-index.html          	Webbsidans innehåll och spelbräde
-style.css	            Färger, layout och utseende
-script.js	            Hantera klick och kommunikation med Flask
+A simplified 4×4 Othello game developed using Python, Flask, HTML, CSS and JavaScript.
 
-## Pseudocode for alpha-beta pruning (adapted to our code)
+The human player plays against an AI agent that uses Minimax with alpha-beta pruning, heuristic evaluation and iterative deepening.
 
-Uses the functions and constants from `game.py`.
-The agent (`AGENT_MOVE`) is MAX and the human (`HUMAN_MOVE`) is MIN.
+## Requirements
 
-```
-# Global counter for how many nodes are examined in one search
-examined_nodes = 0
+- Python 3
+- Flask
+- A web browser
 
+## Installation
 
-def evaluate(board):
-    # EVAL(state): heuristic, higher = better for the agent
-    human_score, agent_score = get_score(board)
-    return agent_score - human_score
+Open a terminal in the project directory and install the required dependencies:
 
-
-def cutoff_test(board, depth, max_depth):
-    # CUTOFF_TEST(state, depth): stop at a leaf (board full) or at the depth limit
-    return check_current_board_status(board) or depth >= max_depth
-
-
-def alpha_beta_search(board, max_depth):
-    # ALPHA_BETA_SEARCH(state): the agent picks the best move at the root
-    examined_nodes = examined_nodes + 1     # the root counts as a node
-    v = -infinity
-    best_move = None
-    alpha = -infinity
-    beta = infinity
-
-    for (row, column) in get_valid_moves(board):                    # ACTIONS(state)
-        new_board = update_board(board, row, column, AGENT_MOVE)    # RESULT(state, a)
-        value = min_value(new_board, alpha, beta, 1, max_depth)
-        if value > v:
-            v = value
-            best_move = (row, column)
-        alpha = max(alpha, v)
-
-    return best_move
-
-
-def max_value(board, alpha, beta, depth, max_depth):
-    # Agent's turn
-    examined_nodes = examined_nodes + 1
-    if cutoff_test(board, depth, max_depth):
-        return evaluate(board)
-
-    v = -infinity
-    for (row, column) in get_valid_moves(board):
-        new_board = update_board(board, row, column, AGENT_MOVE)
-        v = max(v, min_value(new_board, alpha, beta, depth + 1, max_depth))
-        if v >= beta:
-            return v                        # Beta pruning
-        alpha = max(alpha, v)
-    return v
-
-
-def min_value(board, alpha, beta, depth, max_depth):
-    # Human's turn
-    examined_nodes = examined_nodes + 1
-    if cutoff_test(board, depth, max_depth):
-        return evaluate(board)
-
-    v = infinity
-    for (row, column) in get_valid_moves(board):
-        new_board = update_board(board, row, column, HUMAN_MOVE)
-        v = min(v, max_value(new_board, alpha, beta, depth + 1, max_depth))
-        if v <= alpha:
-            return v                        # Alpha pruning
-        beta = min(beta, v)
-    return v
+```bash
+pip install -r requirements.txt
 ```
 
-### Keeping a computer move under 5 seconds (iterative deepening)
+## Running the application
 
-```
-def find_best_move(board):
-    # Called from app.py after the human has moved
-    examined_nodes = 0
-    start_time = now()
-    best_move = None
-    max_depth = 0
+Start the Flask server:
 
-    while time since start_time < 4.5 seconds and max_depth < number of empty squares:
-        max_depth = max_depth + 1
-        best_move = alpha_beta_search(board, max_depth)
-
-    return best_move, max_depth, examined_nodes
+```bash
+python app.py
 ```
 
-To stop a single deep search from running past the limit, `cutoff_test`
-can also return true when the time is up. The result of that unfinished
-depth is then thrown away and the previous depth's move is used.
+Open the following address in your web browser:
+
+http://localhost:8082
+
+## How to play
+
+- The human player uses black discs and always starts.
+- The AI agent uses white discs.
+- Both players can place a disc on any empty square.
+- Opponent discs are flipped when enclosed between two discs belonging to the same player.
+- The game ends when the board is full.
+- The player with the most discs wins.
+
+## AI implementation
+
+The AI uses alpha-beta pruning with four heuristics:
+
+- Position-based evaluation
+- Number of discs
+- Corner ownership
+- Disc vulnerability
+
+Iterative deepening allows the agent to search progressively deeper within a search time limit of 4.5 seconds.
+
+## Project structure
+
+| File | Description |
+|---|---|
+| app.py | Flask server and game management |
+| game.py | Game rules and board operations |
+| ai.py | Search algorithm and evaluation functions |
+| templates/index.html | User interface |
+| static/css/style.css | Styling and layout |
+| static/js/script.js | Frontend logic and server communication |
+| requirements.txt | Python dependencies |
