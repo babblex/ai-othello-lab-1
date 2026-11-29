@@ -1,4 +1,4 @@
-from game import get_score
+from game import get_score, AGENT_MOVE, HUMAN_MOVE
 
 def number_of_discs_heuristic(board):
     """heuristic that evaluates the board based on the difference in disc counts."""
@@ -24,38 +24,19 @@ def corner_based_heuristic(board):
         (3, 3)
     ]
 
-    EMPTY_LOT = 0
-    HUMAN_OWNED = 1
-    AGENT_OWNED = -1
-
+    #create counters
     number_of_agent_owned_corners = 0
     number_of_human_owned_corners = 0
 
-    current_column_value = 0
-
-    for board_row, board_column in board:
-        current_column_value =  get.column data == 1/-1/0
-        
-
+    #loop through corners list and check with the corresponding coordinates in board
     for row, column in corners_coordinates_list:
-        for column in row:
-            if column == 
 
-e
+        #check which coordinate is owned by each player and add to counter
+        if board[row][column] == AGENT_MOVE:
+            number_of_agent_owned_corners += 1
+        elif board[row][column] == HUMAN_MOVE:
+            number_of_human_owned_corners += 1
 
 
-    # Letar efter tomma rutor.
-    for row in board:
-        for lot in row:
-
-            if lot in corners_coordinates_list:
-                if lot == EMPTY_LOT:
-                    return False
-
-            # Om inga tomma rutor finns är spelet slut.
-            return True
-        # Går igenom varje rad och kolumn.
-    for row in board[row]:
-        current_row = row 
-        for column in board[column]:
-            current_column = column
+    difference_in_owned_corners = number_of_agent_owned_corners - number_of_human_owned_corners
+    return difference_in_owned_corners
