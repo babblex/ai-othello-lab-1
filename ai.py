@@ -1,4 +1,4 @@
-from game import get_score, HUMAN_MOVE, AGENT_MOVE, get_valid_moves, update_board
+from game import get_score, HUMAN_MOVE, AGENT_MOVE, get_valid_moves, update_board, check_current_board_status
 
 # Points for each square on the board.
 # Corners (5 points) can never be flipped, edges (2 points) only along the edge,
@@ -9,6 +9,9 @@ POSITION_POINTS = [
     [2, 1, 1, 2],
     [5, 2, 2, 5]
 ]
+
+# global variable
+examined_nodes = 0
 
 
 def position_based_heuristic(board):
@@ -120,3 +123,106 @@ def check_vulnerable_discs_heuristic(board):
     # Calculate the difference in vulnerable discs between the players.
     score = len(vulnerable_human_discs) - len(vulnerable_agent_discs)
     return score
+
+
+def cut_off_test(board, depth, max_depth):
+    """Determine wheter the search should stop at the current node."""
+    #Check if the board is full or the maximum search depth is reached.
+    if check_current_board_status(board) == True or depth >= max_depth:
+        return True
+    else:
+        return False
+
+
+def find_max_value(board, alpha, beta, depth, max_depth):
+    """Find the maximum evaluation value for the agent."""
+
+    global examined_nodes
+    examined_nodes +=1
+
+    #Check if we need to keep searching
+    if cut_off_test(board, depth, max_depth) == False:
+
+        #the highest value to be found in the current max-node, start with the smallest possible
+        highest_value = float("-inf")
+
+        #get list with all valid moves
+        all_valid_moves = get_valid_moves(board)
+
+        #go through valid moves
+        for row, column in all_valid_moves:
+
+            #simulate a possible move for the agent
+            new_agent_board = update_board(board, row, column, AGENT_MOVE)
+
+            #simulate humans next move
+            human_simulated_min_value = find_min_value(new_agent_board, alpha, beta, depth + 1, max_depth)
+
+            #Check if highest value should update to bigger number
+            if human_simulated_min_value > highest_value:
+                highest_value = human_simulated_min_value
+
+            #finally alpha beta pruning
+            if highest_value >= beta:
+                return highest_value
+
+            #update alpha
+            if highest_value >= alpha:
+                alpha = highest_value
+            
+        #normal Mini-Max no pruning done
+        return highest_value
+            
+    else:
+        if check_current_board_status(board) == True:
+            result = terminal_evaluation_function(board)
+            return result
+        else:
+            return heuristic_evaluation_function(board)
+
+
+def find_min_value(board, alpha, beta, depth, max_depth):
+    """Find the minimum evaluation value for the human."""
+
+    global examined_nodes
+    examined_nodes += 1
+
+    #Check if we need to keep searching
+    if cut_off_test(board, depth, max_depth) == False:
+
+        #the lowest value to be found in the current min-node, start with the highest possible
+        lowest_value = float("+inf")
+
+        #get list with all valid moves
+        all_valid_moves = get_valid_moves(board)
+
+        #go through valid moves
+        for row, column in all_valid_moves:
+
+            #simulate a possible move for the human
+            new_human_board = update_board(board, row, column, HUMAN_MOVE)
+
+            #simulate agents next move
+            agent_simulated_max_value = find_max_value(new_human_board, alpha, beta, depth + 1, max_depth)
+
+            #Check if lowest value should update to smaller number
+            if agent_simulated_max_value < lowest_value:
+                lowest_value = agent_simulated_max_value
+
+            #finally alpha beta pruning
+            if lowest_value <= alpha:
+                return lowest_value
+
+            #update beta
+            if lowest_value <= beta:
+                beta = lowest_value
+            
+        #normal Mini-Max no pruning done
+        return lowest_value
+            
+    else:
+        if check_current_board_status(board) == True:
+            result = terminal_evaluation_function(board)
+            return result
+        else:
+            return heuristic_evaluation_function(board)
