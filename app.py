@@ -95,8 +95,6 @@ def move():
         # Measure the agent's search time in terminal.
         start = time.perf_counter()
 
-        best_move, search_depth, examined_nodes = find_best_move(board)
-
         elapsed_time = time.perf_counter() - start
         print("Agent search time:", elapsed_time, "seconds")
 
